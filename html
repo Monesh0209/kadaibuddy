@@ -1,0 +1,726 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KadaiBuddy — Your Shop Friend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2E7D32; --green-light: #4CAF50; --green-pale: #E8F5E9; --green-dark: #1B5E20;
+    --orange: #FF6F00; --orange-pale: #FFF3E0;
+    --red: #C62828; --red-pale: #FFEBEE;
+    --yellow: #F9A825;
+    --surface: #FFFFFF; --bg: #F0F4F0; --text: #1A2E1A; --text-muted: #5C6E5C;
+    --border: #D4E4D4;
+    --shadow: 0 2px 12px rgba(46,125,50,0.10); --shadow-lg: 0 6px 24px rgba(46,125,50,0.15);
+    --r: 14px; --r-sm: 8px; --r-xl: 24px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans', sans-serif; background: #C8D8C8; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 24px 16px; }
+  .phone-shell { width: 390px; min-height: 844px; background: var(--bg); border-radius: 40px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.3), 0 0 0 12px #1a1a1a; position: relative; display: flex; flex-direction: column; }
+  .status-bar { background: var(--green-dark); color: white; font-size: 11px; font-weight: 600; padding: 12px 28px 8px; display: flex; justify-content: space-between; align-items: center; letter-spacing: 0.3px; }
+  .screen { flex: 1; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+  .screen::-webkit-scrollbar { display: none; }
+  .bottom-nav { background: var(--surface); border-top: 1px solid var(--border); display: flex; padding: 8px 0 16px; flex-shrink: 0; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 6px 0; border: none; background: none; transition: transform 0.15s; }
+  .nav-item:active { transform: scale(0.9); }
+  .nav-icon { font-size: 20px; }
+  .nav-label { font-size: 10px; font-family: 'Noto Sans', sans-serif; color: var(--text-muted); font-weight: 500; }
+  .nav-item.active .nav-label { color: var(--green); font-weight: 600; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .home-header { background: linear-gradient(160deg, #1B5E20 0%, #2E7D32 60%, #388E3C 100%); padding: 20px 20px 36px; position: relative; overflow: hidden; }
+  .home-header::after { content: ''; position: absolute; bottom: -20px; left: 0; right: 0; height: 40px; background: var(--bg); border-radius: 40px 40px 0 0; }
+  .home-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .logo-wrap { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 42px; height: 42px; background: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .logo-text { font-family: 'Baloo 2', cursive; font-size: 22px; font-weight: 800; color: white; line-height: 1; }
+  .logo-sub { font-size: 11px; color: rgba(255,255,255,0.75); font-weight: 400; }
+  .header-actions { display: flex; gap: 12px; align-items: center; }
+  .icon-btn { width: 38px; height: 38px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; color: white; transition: background 0.2s; position: relative; }
+  .icon-btn:active { background: rgba(255,255,255,0.3); }
+  .badge { position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; background: #FF6F00; border-radius: 50%; border: 2px solid #2E7D32; font-size: 9px; font-weight: 700; color: white; display: flex; align-items: center; justify-content: center; }
+  .location-pill { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: white; margin-bottom: 18px; }
+  .search-bar { background: white; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); cursor: pointer; transition: transform 0.15s; }
+  .search-bar:active { transform: scale(0.98); }
+  .search-bar input { flex: 1; border: none; outline: none; font-family: 'Noto Sans', sans-serif; font-size: 15px; color: var(--text); background: transparent; }
+  .search-bar input::placeholder { color: var(--text-muted); }
+  .section { padding: 0 16px; margin-bottom: 20px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .section-title { font-family: 'Baloo 2', cursive; font-size: 17px; font-weight: 700; color: var(--text); }
+  .see-all { font-size: 13px; color: var(--green); font-weight: 600; cursor: pointer; }
+  .categories-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 8px; padding-left: 16px; margin-left: -16px; margin-right: -16px; padding-right: 16px; }
+  .categories-scroll::-webkit-scrollbar { display: none; }
+  .cat-chip { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+  .cat-icon-wrap { width: 58px; height: 58px; background: var(--surface); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; border: 1.5px solid var(--border); box-shadow: var(--shadow); transition: all 0.2s; }
+  .cat-chip.active .cat-icon-wrap { background: var(--green); border-color: var(--green); }
+  .cat-chip:active .cat-icon-wrap { transform: scale(0.92); }
+  .cat-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .cat-chip.active .cat-label { color: var(--green); }
+  .emergency-banner { margin: 0 16px 16px; background: linear-gradient(120deg, #B71C1C, #C62828); border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; box-shadow: 0 4px 16px rgba(198,40,40,0.3); }
+  .emergency-banner:active { transform: scale(0.98); }
+  .emrg-left { display: flex; align-items: center; gap: 12px; }
+  .emrg-icon { font-size: 28px; }
+  .emrg-title { font-family: 'Baloo 2', cursive; font-size: 15px; font-weight: 700; color: white; }
+  .emrg-sub { font-size: 12px; color: rgba(255,255,255,0.8); }
+  .mela-banner { margin: 0 16px 20px; background: linear-gradient(120deg, #E65100, #FF6F00); border-radius: 16px; padding: 16px 18px; position: relative; overflow: hidden; cursor: pointer; box-shadow: 0 4px 16px rgba(230,81,0,0.3); }
+  .mela-title { font-family: 'Baloo 2', cursive; font-size: 18px; font-weight: 800; color: white; }
+  .mela-sub { font-size: 12px; color: rgba(255,255,255,0.85); margin-top: 2px; }
+  .mela-time { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.2); border-radius: 20px; padding: 4px 12px; margin-top: 10px; font-size: 12px; font-weight: 600; color: white; }
+  .live-dot { width: 7px; height: 7px; background: #FFE082; border-radius: 50%; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(0.7); } }
+  .shops-grid { display: flex; flex-direction: column; gap: 12px; }
+  .shop-card { background: var(--surface); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+  .shop-card:active { transform: scale(0.98); box-shadow: var(--shadow-lg); }
+  .shop-card-img { height: 110px; background: linear-gradient(135deg, #C8E6C9, #A5D6A7); display: flex; align-items: center; justify-content: center; font-size: 48px; position: relative; }
+  .shop-card-img.medical { background: linear-gradient(135deg, #BBDEFB, #90CAF9); }
+  .shop-card-img.veg { background: linear-gradient(135deg, #DCEDC8, #C5E1A5); }
+  .shop-distance-tag { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.95); border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 4px; }
+  .ad-tag { position: absolute; top: 10px; left: 10px; background: var(--orange); border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 700; color: white; }
+  .shop-card-body { padding: 12px 14px; }
+  .shop-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .shop-name { font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 700; color: var(--text); }
+  .shop-area { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .rating-pill { display: flex; align-items: center; gap: 4px; background: var(--green-pale); border-radius: 20px; padding: 3px 9px; font-size: 12px; font-weight: 700; color: var(--green-dark); flex-shrink: 0; }
+  .shop-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag { font-size: 11px; font-weight: 600; border-radius: 6px; padding: 3px 8px; }
+  .tag-green { background: var(--green-pale); color: var(--green-dark); }
+  .tag-orange { background: var(--orange-pale); color: var(--orange); }
+  .tag-red { background: var(--red-pale); color: var(--red); }
+  .kadai-score { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 6px; }
+  .score-bar { flex: 1; height: 4px; background: #E0E0E0; border-radius: 2px; overflow: hidden; }
+  .score-fill { height: 100%; background: var(--green); border-radius: 2px; }
+  .search-header { background: var(--green); padding: 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
+  .back-btn { background: none; border: none; color: white; font-size: 22px; cursor: pointer; padding: 4px; }
+  .search-input-wrap { flex: 1; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+  .search-input-wrap input { flex: 1; background: none; border: none; outline: none; color: white; font-size: 15px; font-family: 'Noto Sans', sans-serif; }
+  .search-input-wrap input::placeholder { color: rgba(255,255,255,0.6); }
+  .filter-row { background: var(--surface); padding: 10px 16px; display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--border); }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-chip { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; transition: all 0.15s; }
+  .filter-chip.active { background: var(--green); color: white; border-color: var(--green); }
+  .results-meta { padding: 12px 16px; font-size: 13px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+  .results-bold { font-weight: 700; color: var(--text); }
+  .result-card { background: var(--surface); margin: 0 16px 12px; border-radius: var(--r); box-shadow: var(--shadow); border: 1px solid var(--border); overflow: hidden; cursor: pointer; transition: transform 0.15s; }
+  .result-card:active { transform: scale(0.99); }
+  .result-shop-header { background: var(--green-pale); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .result-shop-name { font-weight: 700; font-size: 14px; color: var(--green-dark); }
+  .result-shop-meta { font-size: 12px; color: var(--text-muted); }
+  .result-product-row { padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+  .product-icon { width: 56px; height: 56px; background: var(--bg); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+  .product-info { flex: 1; }
+  .product-name { font-weight: 600; font-size: 15px; color: var(--text); }
+  .product-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .product-right { text-align: right; }
+  .product-price { font-family: 'Baloo 2', cursive; font-size: 19px; font-weight: 700; color: var(--text); }
+  .product-mrp { font-size: 12px; color: var(--text-muted); text-decoration: line-through; }
+  .stock-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 3px 8px; margin-top: 6px; }
+  .stock-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .in-stock { background: var(--green-pale); color: var(--green-dark); }
+  .in-stock .stock-dot { background: var(--green); animation: pulse 1.5s infinite; }
+  .low-stock { background: #FFF8E1; color: #F57F17; }
+  .low-stock .stock-dot { background: var(--yellow); }
+  .out-stock { background: var(--red-pale); color: var(--red); }
+  .out-stock .stock-dot { background: var(--red); }
+  .add-to-cart { margin: 0 14px 14px; background: var(--green); color: white; border: none; width: calc(100% - 28px); padding: 11px; border-radius: 10px; font-family: 'Baloo 2', cursive; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.15s; }
+  .add-to-cart:active { background: var(--green-dark); transform: scale(0.98); }
+  .compare-banner { margin: 0 16px 12px; background: linear-gradient(120deg, #E3F2FD, #BBDEFB); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #90CAF9; cursor: pointer; }
+  .compare-text { font-size: 13px; font-weight: 600; color: #1565C0; }
+  .compare-sub { font-size: 11px; color: #1976D2; margin-top: 2px; }
+  .shop-profile-header { background: linear-gradient(160deg, #1B5E20, #2E7D32); padding: 20px 16px 28px; }
+  .profile-back-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .profile-back { background: rgba(255,255,255,0.15); border: none; color: white; font-size: 20px; cursor: pointer; padding: 8px; border-radius: 50%; }
+  .profile-actions { display: flex; gap: 8px; margin-left: auto; }
+  .profile-action { background: rgba(255,255,255,0.15); border: none; color: white; font-size: 18px; cursor: pointer; padding: 8px; border-radius: 50%; }
+  .shop-profile-name { font-family: 'Baloo 2', cursive; font-size: 24px; font-weight: 800; color: white; text-align: center; }
+  .shop-profile-area { font-size: 14px; color: rgba(255,255,255,0.8); text-align: center; margin-top: 4px; }
+  .shop-profile-stats { display: flex; gap: 16px; justify-content: center; margin-top: 16px; }
+  .stat-item { text-align: center; }
+  .stat-val { font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 700; color: white; }
+  .stat-lbl { font-size: 11px; color: rgba(255,255,255,0.7); }
+  .stat-divider { width: 1px; background: rgba(255,255,255,0.2); }
+  .open-status { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.15); border-radius: 20px; padding: 6px 14px; justify-content: center; width: fit-content; margin: 12px auto 0; font-size: 13px; font-weight: 600; color: white; }
+  .action-row { display: flex; gap: 8px; padding: 16px 16px 0; background: var(--surface); }
+  .action-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; background: var(--bg); border-radius: 12px; border: 1.5px solid var(--border); cursor: pointer; font-size: 11px; font-weight: 600; color: var(--text-muted); transition: all 0.15s; }
+  .action-btn:active { background: var(--green-pale); border-color: var(--green); color: var(--green); }
+  .action-btn-icon { font-size: 20px; }
+  .profile-tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 16px; position: sticky; top: 0; z-index: 5; }
+  .profile-tab { padding: 14px 20px; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .profile-tab.active { color: var(--green); border-bottom-color: var(--green); }
+  .checkout-header { background: var(--green); padding: 16px 20px; display: flex; align-items: center; gap: 12px; color: white; }
+  .checkout-title { font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 700; color: white; }
+  .checkout-section { background: var(--surface); margin: 12px 16px; border-radius: var(--r); padding: 16px; border: 1px solid var(--border); }
+  .checkout-section-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+  .order-line { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+  .order-line-name { font-size: 14px; color: var(--text); }
+  .order-line-price { font-size: 14px; font-weight: 600; color: var(--text); }
+  .order-divider { height: 1px; background: var(--border); margin: 8px 0; }
+  .order-total { display: flex; justify-content: space-between; align-items: center; }
+  .order-total-label { font-family: 'Baloo 2', cursive; font-size: 17px; font-weight: 700; color: var(--text); }
+  .order-total-price { font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 800; color: var(--green); }
+  .radio-option { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; border: 1.5px solid var(--border); cursor: pointer; margin-bottom: 8px; transition: all 0.15s; }
+  .radio-option.selected { border-color: var(--green); background: var(--green-pale); }
+  .radio-circle { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .radio-option.selected .radio-circle { border-color: var(--green); }
+  .radio-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: none; }
+  .radio-option.selected .radio-dot { display: block; }
+  .radio-label { font-size: 14px; font-weight: 600; color: var(--text); }
+  .radio-sub { font-size: 12px; color: var(--text-muted); }
+  .credits-toggle { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
+  .credits-label { font-size: 14px; color: var(--text); }
+  .credits-amount { font-size: 13px; color: var(--green); font-weight: 600; }
+  .toggle-switch { width: 44px; height: 24px; background: var(--border); border-radius: 12px; position: relative; cursor: pointer; transition: background 0.2s; }
+  .toggle-switch.on { background: var(--green); }
+  .toggle-knob { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: left 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .toggle-switch.on .toggle-knob { left: 22px; }
+  .pay-btn { margin: 0 16px 16px; background: var(--green); color: white; border: none; width: calc(100% - 32px); padding: 16px; border-radius: 14px; font-family: 'Baloo 2', cursive; font-size: 18px; font-weight: 800; cursor: pointer; transition: background 0.2s, transform 0.15s; box-shadow: 0 4px 16px rgba(46,125,50,0.35); display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .pay-btn:active { background: var(--green-dark); transform: scale(0.98); }
+  .razorpay-note { font-size: 11px; color: var(--text-muted); text-align: center; margin: 0 16px 20px; }
+  .tracking-header { background: var(--green); padding: 16px 20px 24px; color: white; }
+  .order-id { font-size: 13px; color: rgba(255,255,255,0.75); }
+  .tracking-status { font-family: 'Baloo 2', cursive; font-size: 22px; font-weight: 700; color: white; margin-top: 4px; }
+  .mini-map { height: 180px; background: linear-gradient(135deg, #E8F5E9, #C8E6C9); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .map-road-h { position: absolute; height: 2px; background: rgba(255,255,255,0.8); left: 0; right: 0; }
+  .map-road-v { position: absolute; width: 2px; background: rgba(255,255,255,0.8); top: 0; bottom: 0; }
+  .map-shop-pin { position: absolute; top: 40%; left: 25%; font-size: 28px; }
+  .map-home-pin { position: absolute; top: 55%; right: 20%; font-size: 24px; }
+  .map-delivery-pin { position: absolute; font-size: 26px; animation: drive 3s infinite linear; }
+  @keyframes drive { 0% { left:28%; top:43%; } 33% { left:45%; top:43%; } 66% { left:62%; top:50%; } 100% { left:28%; top:43%; } }
+  .timeline { padding: 20px 16px; background: var(--surface); }
+  .timeline-title { font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 16px; }
+  .timeline-item { display: flex; gap: 14px; margin-bottom: 16px; }
+  .timeline-left { display: flex; flex-direction: column; align-items: center; }
+  .timeline-dot { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; background: var(--green); color: white; }
+  .timeline-dot.pending { background: var(--border); }
+  .timeline-dot.current { background: var(--orange); animation: pulse 1.5s infinite; }
+  .timeline-line { width: 2px; flex: 1; background: var(--border); margin-top: 4px; min-height: 20px; }
+  .timeline-line.done { background: var(--green); }
+  .timeline-label { font-size: 14px; font-weight: 600; color: var(--text); }
+  .timeline-time { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .delivery-partner-card { margin: 12px 16px; background: var(--surface); border-radius: var(--r); padding: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .partner-row { display: flex; align-items: center; gap: 14px; }
+  .partner-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #2E7D32, #4CAF50); display: flex; align-items: center; justify-content: center; font-size: 22px; color: white; font-weight: 700; font-family: 'Baloo 2', cursive; flex-shrink: 0; }
+  .partner-info { flex: 1; }
+  .partner-name { font-weight: 700; font-size: 16px; color: var(--text); }
+  .partner-vehicle { font-size: 12px; color: var(--text-muted); }
+  .partner-rating { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--green-dark); margin-top: 2px; }
+  .call-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--green-pale); border: 2px solid var(--green); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; }
+  .eta-strip { background: var(--orange-pale); border-radius: 10px; padding: 10px 14px; margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--orange); }
+  .admin-header { background: #1A237E; padding: 20px 16px; }
+  .admin-title { font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 700; color: white; }
+  .admin-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+  .admin-tabs { display: flex; background: #1A237E; padding: 0 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .admin-tab { padding: 10px 14px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .admin-tab.active { color: white; border-bottom-color: #7986CB; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px; }
+  .stat-card { background: var(--surface); border-radius: var(--r-sm); padding: 14px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .stat-card-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .stat-card-val { font-family: 'Baloo 2', cursive; font-size: 24px; font-weight: 800; color: var(--text); margin-top: 4px; }
+  .stat-card-trend { font-size: 12px; color: var(--green); font-weight: 600; margin-top: 2px; }
+  .stat-card-icon { font-size: 20px; margin-bottom: 8px; }
+  .revenue-section { padding: 0 16px 16px; }
+  .revenue-title { font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+  .revenue-bar-chart { background: var(--surface); border-radius: var(--r); padding: 16px; border: 1px solid var(--border); }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-label { font-size: 11px; color: var(--text-muted); width: 80px; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 20px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; }
+  .bar-fill-text { font-size: 11px; font-weight: 700; color: white; }
+  .bar-value { font-size: 12px; font-weight: 700; color: var(--text); width: 72px; text-align: right; flex-shrink: 0; }
+  .pending-section { padding: 0 16px; }
+  .pending-item { background: var(--surface); border-radius: var(--r-sm); padding: 12px 14px; border: 1px solid var(--border); display: flex; align-items: center; gap: 12px; margin-bottom: 8px; cursor: pointer; }
+  .pending-icon { font-size: 22px; }
+  .pending-text { flex: 1; }
+  .pending-label { font-size: 14px; font-weight: 600; color: var(--text); }
+  .pending-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .pending-count { background: var(--red-pale); color: var(--red); font-size: 14px; font-weight: 800; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; }
+  .spacer-lg { height: 24px; }
+  .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #1A2E1A; color: white; padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 1000; opacity: 0; transition: opacity 0.3s; white-space: nowrap; max-width: 340px; text-align: center; }
+  .toast.show { opacity: 1; }
+  .cart-fab { position: fixed; bottom: 86px; right: 24px; width: 56px; height: 56px; background: var(--orange); border-radius: 50%; border: none; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; box-shadow: 0 4px 16px rgba(255,111,0,0.4); z-index: 100; transition: transform 0.2s; display: none; }
+  .cart-fab.visible { display: flex; }
+  .cart-fab:active { transform: scale(0.9); }
+  .cart-fab-count { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%; background: white; color: var(--orange); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', cursive; }
+  .success-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 32px; text-align: center; }
+  .success-icon { font-size: 72px; margin-bottom: 20px; animation: bounceIn 0.6s; }
+  @keyframes bounceIn { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .success-title { font-family: 'Baloo 2', cursive; font-size: 26px; font-weight: 800; color: var(--green); margin-bottom: 10px; }
+  .success-sub { font-size: 15px; color: var(--text-muted); line-height: 1.6; margin-bottom: 32px; }
+  .primary-btn { background: var(--green); color: white; border: none; width: 100%; padding: 15px; border-radius: 14px; font-family: 'Baloo 2', cursive; font-size: 17px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+  .secondary-btn { background: none; color: var(--green); border: 2px solid var(--green); width: 100%; padding: 13px; border-radius: 14px; font-family: 'Baloo 2', cursive; font-size: 17px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <div class="status-bar"><span>9:41 AM</span><span>📶 🔋</span></div>
+
+  <div class="screen" id="mainScreen">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="home-header">
+        <div class="home-header-top">
+          <div class="logo-wrap">
+            <div class="logo-icon">🛒</div>
+            <div><div class="logo-text">KadaiBuddy</div><div class="logo-sub">உங்கள் கடை நண்பன்</div></div>
+          </div>
+          <div class="header-actions">
+            <div class="icon-btn" onclick="showToast('Language: Tamil / English')">அ</div>
+            <div class="icon-btn" onclick="goPage('notifications')">🔔<div class="badge">3</div></div>
+          </div>
+        </div>
+        <div class="location-pill">📍 Anna Nagar, Chennai — 600040</div>
+        <div class="search-bar" onclick="goPage('search')">
+          <span style="font-size:20px;color:#9E9E9E">🔍</span>
+          <input type="text" placeholder="Search rice, oil, medicine..." readonly>
+          <span style="font-size:20px;cursor:pointer" onclick="event.stopPropagation();showToast('🎙️ Voice search — say a product name!')">🎙️</span>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:20px">
+        <div class="section-header"><div class="section-title">Browse Categories</div></div>
+        <div class="categories-scroll">
+          <div class="cat-chip active" onclick="setCategory(this,'All')"><div class="cat-icon-wrap">🏪</div><div class="cat-label">All</div></div>
+          <div class="cat-chip" onclick="setCategory(this,'Grocery')"><div class="cat-icon-wrap">🛒</div><div class="cat-label">Grocery</div></div>
+          <div class="cat-chip" onclick="setCategory(this,'Medical')"><div class="cat-icon-wrap">💊</div><div class="cat-label">Medical</div></div>
+          <div class="cat-chip" onclick="setCategory(this,'Vegetables')"><div class="cat-icon-wrap">🥬</div><div class="cat-label">Veggies</div></div>
+          <div class="cat-chip" onclick="setCategory(this,'Bakery')"><div class="cat-icon-wrap">🥐</div><div class="cat-label">Bakery</div></div>
+          <div class="cat-chip" onclick="setCategory(this,'General')"><div class="cat-icon-wrap">🔦</div><div class="cat-label">General</div></div>
+        </div>
+      </div>
+
+      <div class="emergency-banner" onclick="goPage('emergency')">
+        <div class="emrg-left"><div class="emrg-icon">🚨</div><div><div class="emrg-title">Emergency Mode</div><div class="emrg-sub">Open shops within 1km — right now</div></div></div>
+        <div style="color:white;font-size:22px">›</div>
+      </div>
+
+      <div class="mela-banner" onclick="goPage('mela')">
+        <div class="mela-title">🪔 Kadai Mela — LIVE!</div>
+        <div class="mela-sub">Flash deals from local shops — ends soon!</div>
+        <div class="mela-time"><div class="live-dot"></div><span id="melaTimer">Saturday Special · 5–8 PM</span></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header"><div class="section-title">🏪 Nearby Shops</div><div class="see-all" onclick="goPage('search')">See all</div></div>
+        <div class="shops-grid">
+          <div class="shop-card" onclick="goPage('shopProfile')">
+            <div class="shop-card-img">🛒<div class="shop-distance-tag">🚶 350m</div><div class="ad-tag">SPONSORED</div></div>
+            <div class="shop-card-body">
+              <div class="shop-card-top"><div><div class="shop-name">Sri Murugan Stores</div><div class="shop-area">📍 Anna Nagar · Grocery</div></div><div class="rating-pill">⭐ 4.7</div></div>
+              <div class="shop-tags"><div class="tag tag-green">✅ Open</div><div class="tag tag-green">🌿 42 Items</div><div class="tag tag-orange">⚡ Kadai Pro</div></div>
+              <div class="kadai-score">KadaiScore: <div class="score-bar"><div class="score-fill" style="width:85%"></div></div> 85</div>
+            </div>
+          </div>
+          <div class="shop-card" onclick="goPage('shopProfile')">
+            <div class="shop-card-img medical">💊<div class="shop-distance-tag">🛵 1.2km</div></div>
+            <div class="shop-card-body">
+              <div class="shop-card-top"><div><div class="shop-name">Kumar Medical</div><div class="shop-area">📍 Adyar · Medical</div></div><div class="rating-pill">⭐ 4.9</div></div>
+              <div class="shop-tags"><div class="tag tag-green">✅ Open 24h</div><div class="tag tag-red">🚨 Emergency</div></div>
+              <div class="kadai-score">KadaiScore: <div class="score-bar"><div class="score-fill" style="width:92%"></div></div> 92</div>
+            </div>
+          </div>
+          <div class="shop-card" onclick="goPage('shopProfile')">
+            <div class="shop-card-img veg">🥬<div class="shop-distance-tag">🚶 600m</div></div>
+            <div class="shop-card-body">
+              <div class="shop-card-top"><div><div class="shop-name">Fresh Veg Corner</div><div class="shop-area">📍 Mylapore · Vegetables</div></div><div class="rating-pill">⭐ 4.5</div></div>
+              <div class="shop-tags"><div class="tag tag-green">✅ Open</div><div class="tag tag-green">🌿 Fresh daily</div></div>
+              <div class="kadai-score">KadaiScore: <div class="score-bar"><div class="score-fill" style="width:70%"></div></div> 70</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="page" id="page-search">
+      <div class="search-header">
+        <button class="back-btn" onclick="goPage('home')">‹</button>
+        <div class="search-input-wrap">
+          <span style="font-size:18px;color:rgba(255,255,255,0.7)">🔍</span>
+          <input type="text" placeholder="Rice, oil, medicine..." value="Ponni Rice">
+          <span style="font-size:18px;cursor:pointer" onclick="showToast('🎙️ Listening...')">🎙️</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-chip active">All</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">In Stock</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">Cheapest</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">Nearest</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">Open Now</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">🚶 Walk</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">🛵 Ride</div>
+      </div>
+      <div class="results-meta"><div><span class="results-bold">3 shops</span> found near you</div><div style="font-size:13px;color:var(--green);font-weight:600;cursor:pointer" onclick="showToast('🗺️ Map view loading...')">🗺 Map</div></div>
+      <div class="compare-banner" onclick="showToast('Sri Murugan ₹280 · Saravana ₹295 · Raja ₹305 — Save ₹25!')">
+        <div><div class="compare-text">📊 Compare prices across 3 shops</div><div class="compare-sub">Ponni Rice 5kg · Difference: ₹25</div></div><div style="font-size:20px;color:#1565C0">›</div>
+      </div>
+
+      <div class="result-card" onclick="goPage('shopProfile')">
+        <div class="result-shop-header"><div><div class="result-shop-name">Sri Murugan Stores</div><div class="result-shop-meta">📍 Anna Nagar · 350m · ⭐ 4.7</div></div><div class="tag tag-green" style="font-size:11px">✅ Open</div></div>
+        <div class="result-product-row"><div class="product-icon">🌾</div><div class="product-info"><div class="product-name">Ponni Rice 5kg</div><div class="product-meta">Stock: 20 bags available</div><div class="stock-badge in-stock"><div class="stock-dot"></div>In Stock</div></div><div class="product-right"><div class="product-price">₹280</div><div class="product-mrp">₹310 MRP</div></div></div>
+        <button class="add-to-cart" onclick="addToCart(event,'Ponni Rice 5kg',280)">+ Add to Cart</button>
+      </div>
+
+      <div class="result-card">
+        <div class="result-shop-header"><div><div class="result-shop-name">Saravana General Stores</div><div class="result-shop-meta">📍 Anna Nagar · 550m · ⭐ 4.4</div></div><div class="tag tag-green" style="font-size:11px">✅ Open</div></div>
+        <div class="result-product-row"><div class="product-icon">🌾</div><div class="product-info"><div class="product-name">Ponni Rice 5kg</div><div class="product-meta">Stock: 8 bags — selling fast</div><div class="stock-badge low-stock"><div class="stock-dot"></div>Low Stock</div></div><div class="product-right"><div class="product-price">₹295</div><div class="product-mrp">₹310 MRP</div></div></div>
+        <button class="add-to-cart" onclick="addToCart(event,'Ponni Rice 5kg',295)">+ Add to Cart</button>
+      </div>
+
+      <div class="result-card">
+        <div class="result-shop-header"><div><div class="result-shop-name">Raja Super Market</div><div class="result-shop-meta">📍 Kilpauk · 1.1km · ⭐ 4.2</div></div><div class="tag tag-green" style="font-size:11px">✅ Open</div></div>
+        <div class="result-product-row"><div class="product-icon">🌾</div><div class="product-info"><div class="product-name">Ponni Rice 5kg</div><div class="product-meta">Restocking Thursday</div><div class="stock-badge out-stock"><div class="stock-dot"></div>Out of Stock</div></div><div class="product-right"><div class="product-price">₹305</div><div class="product-mrp">₹310 MRP</div></div></div>
+        <button class="add-to-cart" style="background:var(--border);color:var(--text-muted)" onclick="showToast('🔔 You will be notified when back in stock!')">🔔 Notify Me</button>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- SHOP PROFILE -->
+    <div class="page" id="page-shopProfile">
+      <div class="shop-profile-header">
+        <div class="profile-back-row">
+          <button class="profile-back" onclick="goPage('search')">‹</button>
+          <div class="profile-actions">
+            <button class="profile-action" onclick="showToast('❤️ Added to favourites!')">♡</button>
+            <button class="profile-action" onclick="showToast('⊘ Shop blocked from your results')">⊘</button>
+            <button class="profile-action" onclick="showToast('🔗 kadaibuddy.in/shop/murugan')">⬆</button>
+          </div>
+        </div>
+        <div style="text-align:center"><div style="font-size:56px;margin-bottom:12px">🛒</div></div>
+        <div class="shop-profile-name">Sri Murugan Stores</div>
+        <div class="shop-profile-area">📍 5th Ave, Anna Nagar, Chennai 600040</div>
+        <div class="open-status"><div class="live-dot"></div>Open Now · Closes at 10:00 PM</div>
+        <div class="shop-profile-stats">
+          <div class="stat-item"><div class="stat-val">4.7⭐</div><div class="stat-lbl">Rating</div></div>
+          <div class="stat-divider"></div>
+          <div class="stat-item"><div class="stat-val">85</div><div class="stat-lbl">KadaiScore</div></div>
+          <div class="stat-divider"></div>
+          <div class="stat-item"><div class="stat-val">42</div><div class="stat-lbl">Products</div></div>
+          <div class="stat-divider"></div>
+          <div class="stat-item"><div class="stat-val">1.2k</div><div class="stat-lbl">Reviews</div></div>
+        </div>
+      </div>
+      <div class="action-row">
+        <div class="action-btn" onclick="showToast('📞 Calling 044-26123456...')"><div class="action-btn-icon">📞</div>Call</div>
+        <div class="action-btn" onclick="showToast('🗺️ Opening directions...')"><div class="action-btn-icon">🧭</div>Directions</div>
+        <div class="action-btn" onclick="showToast('✅ Pre-order placed for tomorrow 9 AM!')"><div class="action-btn-icon">⏰</div>Pre-order</div>
+        <div class="action-btn" onclick="showToast('🔗 Share link copied!')"><div class="action-btn-icon">📤</div>Share</div>
+      </div>
+      <div style="background:var(--surface);padding:0 16px 10px">
+        <div class="profile-tabs">
+          <div class="profile-tab active" onclick="switchProfileTab(this)">Products</div>
+          <div class="profile-tab" onclick="switchProfileTab(this)">Reviews</div>
+          <div class="profile-tab" onclick="switchProfileTab(this)">About</div>
+        </div>
+      </div>
+      <div style="padding:12px 16px" id="profile-products">
+        <div class="result-card" style="margin:0 0 10px">
+          <div class="result-product-row"><div class="product-icon">🌾</div><div class="product-info"><div class="product-name">Ponni Rice 5kg</div><div class="product-meta">Stock: 20 bags</div><div class="stock-badge in-stock"><div class="stock-dot"></div>In Stock</div></div><div class="product-right"><div class="product-price">₹280</div><div class="product-mrp">₹310 MRP</div></div></div>
+          <button class="add-to-cart" onclick="addToCart(event,'Ponni Rice 5kg',280)">+ Add to Cart</button>
+        </div>
+        <div class="result-card" style="margin:0 0 10px">
+          <div class="result-product-row"><div class="product-icon">🧂</div><div class="product-info"><div class="product-name">Tata Salt 1kg</div><div class="product-meta">Stock: 50 units</div><div class="stock-badge in-stock"><div class="stock-dot"></div>In Stock</div></div><div class="product-right"><div class="product-price">₹22</div><div class="product-mrp">₹24 MRP</div></div></div>
+          <button class="add-to-cart" onclick="addToCart(event,'Tata Salt 1kg',22)">+ Add to Cart</button>
+        </div>
+        <div class="result-card" style="margin:0 0 10px">
+          <div class="result-product-row"><div class="product-icon">🫙</div><div class="product-info"><div class="product-name">Fortune Oil 1L</div><div class="product-meta">Only 3 left!</div><div class="stock-badge low-stock"><div class="stock-dot"></div>Low Stock</div></div><div class="product-right"><div class="product-price">₹145</div><div class="product-mrp">₹155 MRP</div></div></div>
+          <button class="add-to-cart" onclick="addToCart(event,'Fortune Oil 1L',145)">+ Add to Cart</button>
+        </div>
+        <div class="result-card" style="margin:0 0 10px">
+          <div class="result-product-row"><div class="product-icon">🧈</div><div class="product-info"><div class="product-name">Idhayam Oil 500ml</div><div class="product-meta">Restocking soon</div><div class="stock-badge out-stock"><div class="stock-dot"></div>Out of Stock</div></div><div class="product-right"><div class="product-price">₹95</div><div class="product-mrp">₹100 MRP</div></div></div>
+          <button class="add-to-cart" style="background:var(--border);color:var(--text-muted)" onclick="showToast('🔔 Notify when back in stock!')">🔔 Notify Me</button>
+        </div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- CHECKOUT -->
+    <div class="page" id="page-checkout">
+      <div class="checkout-header"><button class="back-btn" onclick="goPage('search')">‹</button><div class="checkout-title">Checkout</div></div>
+      <div class="checkout-section">
+        <div class="checkout-section-title">Order from</div>
+        <div style="display:flex;align-items:center;gap:12px"><div style="font-size:28px">🛒</div><div><div style="font-weight:700;font-size:15px;color:var(--text)">Sri Murugan Stores</div><div style="font-size:12px;color:var(--text-muted)">Anna Nagar, Chennai</div></div></div>
+      </div>
+      <div class="checkout-section">
+        <div class="checkout-section-title">Your Items</div>
+        <div class="order-line"><div class="order-line-name">🌾 Ponni Rice 5kg × 1</div><div class="order-line-price">₹280</div></div>
+        <div class="order-line"><div class="order-line-name">🧂 Tata Salt 1kg × 2</div><div class="order-line-price">₹44</div></div>
+        <div class="order-line"><div class="order-line-name">🫙 Fortune Oil 1L × 1</div><div class="order-line-price">₹145</div></div>
+        <div class="order-divider"></div>
+        <div class="order-line"><div class="order-line-name" style="font-weight:600">Subtotal</div><div class="order-line-price">₹469</div></div>
+      </div>
+      <div class="checkout-section">
+        <div class="checkout-section-title">Order Type</div>
+        <div class="radio-option selected" id="pickupOpt" onclick="selectOrderType('pickup')"><div class="radio-circle"><div class="radio-dot"></div></div><div><div class="radio-label">🏪 Pickup (Free)</div><div class="radio-sub">Collect from shop yourself</div></div></div>
+        <div class="radio-option" id="deliveryOpt" onclick="selectOrderType('delivery')"><div class="radio-circle"><div class="radio-dot"></div></div><div><div class="radio-label">🛵 Delivery (₹30)</div><div class="radio-sub">Delivered to door in ~25 mins</div></div></div>
+      </div>
+      <div class="checkout-section">
+        <div class="checkout-section-title">KadaiBuddy Credits</div>
+        <div class="credits-toggle"><div><div class="credits-label">Use ₹90 credits</div><div class="credits-amount">₹90 credits available</div></div><div class="toggle-switch on" id="creditsToggle" onclick="toggleCredits()"><div class="toggle-knob"></div></div></div>
+      </div>
+      <div class="checkout-section">
+        <div class="checkout-section-title">Bill Summary</div>
+        <div class="order-line"><div class="order-line-name">Subtotal</div><div class="order-line-price">₹469</div></div>
+        <div class="order-line" id="deliveryLine" style="display:none"><div class="order-line-name">Delivery</div><div class="order-line-price">₹30</div></div>
+        <div class="order-line" id="creditsLine"><div class="order-line-name" style="color:var(--green)">Credits used</div><div class="order-line-price" style="color:var(--green)">−₹90</div></div>
+        <div class="order-divider"></div>
+        <div class="order-total"><div class="order-total-label">Total</div><div class="order-total-price" id="finalTotal">₹379</div></div>
+      </div>
+      <div class="checkout-section">
+        <div class="checkout-section-title">Payment Method</div>
+        <div class="radio-option" id="cashOpt" onclick="selectPayment('cash')"><div class="radio-circle"><div class="radio-dot"></div></div><div class="radio-label">💵 Cash on Pickup / Delivery</div></div>
+        <div class="radio-option selected" id="upiOpt" onclick="selectPayment('upi')"><div class="radio-circle"><div class="radio-dot"></div></div><div><div class="radio-label">📱 UPI / Card (Pay Now)</div><div class="radio-sub">via Razorpay · 100% Secure</div></div></div>
+      </div>
+      <button class="pay-btn" id="payBtn" onclick="goPage('orderSuccess')">💳 Pay ₹379 →</button>
+      <div class="razorpay-note">🔒 Secured by Razorpay · 256-bit SSL encryption</div>
+    </div>
+
+    <!-- ORDER SUCCESS -->
+    <div class="page" id="page-orderSuccess">
+      <div class="success-screen">
+        <div class="success-icon">✅</div>
+        <div class="success-title">Order Placed!</div>
+        <div class="success-sub">Your order from Sri Murugan Stores has been confirmed.<br><br>Order ID: <strong>#KB2024047</strong><br>₹379 paid via UPI</div>
+        <button class="primary-btn" onclick="goPage('tracking')">🛵 Track My Order</button>
+        <button class="secondary-btn" onclick="goPage('home')">Back to Home</button>
+      </div>
+    </div>
+
+    <!-- TRACKING -->
+    <div class="page" id="page-tracking">
+      <div class="tracking-header">
+        <button class="back-btn" onclick="goPage('home')">‹</button>
+        <div class="order-id">Order #KB2024047 · Sri Murugan Stores</div>
+        <div class="tracking-status">🛵 Out for Delivery</div>
+      </div>
+      <div class="mini-map">
+        <div class="map-road-h" style="top:40%"></div><div class="map-road-h" style="top:65%"></div>
+        <div class="map-road-v" style="left:30%"></div><div class="map-road-v" style="left:65%"></div>
+        <div class="map-shop-pin">🏪</div>
+        <div class="map-delivery-pin">🛵</div>
+        <div class="map-home-pin">🏠</div>
+      </div>
+      <div class="delivery-partner-card">
+        <div class="partner-row">
+          <div class="partner-avatar">R</div>
+          <div class="partner-info"><div class="partner-name">Ravi K.</div><div class="partner-vehicle">🛵 Honda Activa · TN09-AB1234</div><div class="partner-rating">⭐ 4.8 · 384 deliveries</div></div>
+          <div class="call-btn" onclick="showToast('📞 Calling Ravi...')">📞</div>
+        </div>
+        <div class="eta-strip">⏱ Estimated arrival: <strong style="margin-left:4px">12 minutes</strong> — 1.2km away</div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-title">Order Timeline</div>
+        <div class="timeline-item"><div class="timeline-left"><div class="timeline-dot">✓</div><div class="timeline-line done"></div></div><div><div class="timeline-label">Order Placed</div><div class="timeline-time">2:30 PM — Payment confirmed</div></div></div>
+        <div class="timeline-item"><div class="timeline-left"><div class="timeline-dot">✓</div><div class="timeline-line done"></div></div><div><div class="timeline-label">Confirmed by Shop</div><div class="timeline-time">2:32 PM — Preparing your order</div></div></div>
+        <div class="timeline-item"><div class="timeline-left"><div class="timeline-dot">✓</div><div class="timeline-line done"></div></div><div><div class="timeline-label">Delivery Partner Assigned</div><div class="timeline-time">2:38 PM — Ravi K. accepted</div></div></div>
+        <div class="timeline-item"><div class="timeline-left"><div class="timeline-dot current">🛵</div><div class="timeline-line"></div></div><div><div class="timeline-label" style="color:var(--orange)">Out for Delivery</div><div class="timeline-time">2:45 PM — On the way!</div></div></div>
+        <div class="timeline-item"><div class="timeline-left"><div class="timeline-dot pending">🏠</div></div><div><div class="timeline-label" style="color:var(--text-muted)">Delivered</div><div class="timeline-time">~2:57 PM (estimated)</div></div></div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="page" id="page-admin">
+      <div class="admin-header"><div class="admin-title">KadaiBuddy Admin</div><div class="admin-sub">Platform Dashboard · March 2024</div></div>
+      <div class="admin-tabs">
+        <div class="admin-tab active">Overview</div>
+        <div class="admin-tab" onclick="showToast('Shops management panel')">Shops</div>
+        <div class="admin-tab" onclick="showToast('Users management panel')">Users</div>
+        <div class="admin-tab" onclick="showToast('Payments & revenue panel')">Payments</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-card-icon">👥</div><div class="stat-card-label">Total Users</div><div class="stat-card-val">10,234</div><div class="stat-card-trend">↑ +142 this week</div></div>
+        <div class="stat-card"><div class="stat-card-icon">🏪</div><div class="stat-card-label">Active Shops</div><div class="stat-card-val">1,456</div><div class="stat-card-trend">↑ +28 this week</div></div>
+        <div class="stat-card"><div class="stat-card-icon">📦</div><div class="stat-card-label">Orders Today</div><div class="stat-card-val">234</div><div class="stat-card-trend">↑ +18% yesterday</div></div>
+        <div class="stat-card"><div class="stat-card-icon">💰</div><div class="stat-card-label">Revenue Today</div><div class="stat-card-val">₹23.4K</div><div class="stat-card-trend">↑ Platform commissions</div></div>
+      </div>
+      <div class="revenue-section">
+        <div class="revenue-title">Monthly Revenue by Source</div>
+        <div class="revenue-bar-chart">
+          <div class="bar-row"><div class="bar-label">Order Comm.</div><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--green)"><span class="bar-fill-text">80%</span></div></div><div class="bar-value">₹2.34L</div></div>
+          <div class="bar-row"><div class="bar-label">Cust. Subs.</div><div class="bar-track"><div class="bar-fill" style="width:55%;background:#1565C0"><span class="bar-fill-text">55%</span></div></div><div class="bar-value">₹1.33L</div></div>
+          <div class="bar-row"><div class="bar-label">Shop Subs.</div><div class="bar-track"><div class="bar-fill" style="width:30%;background:#6A1B9A"><span class="bar-fill-text">30%</span></div></div><div class="bar-value">₹43.5K</div></div>
+          <div class="bar-row"><div class="bar-label">Ad Revenue</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:var(--orange)"><span class="bar-fill-text">18%</span></div></div><div class="bar-value">₹18K</div></div>
+        </div>
+      </div>
+      <div class="pending-section">
+        <div class="revenue-title">Pending Actions</div>
+        <div class="pending-item" onclick="showToast('Opening shop verification queue...')"><div class="pending-icon">🏪</div><div class="pending-text"><div class="pending-label">Shops need verification</div><div class="pending-sub">Review documents and approve</div></div><div class="pending-count">12</div></div>
+        <div class="pending-item" onclick="showToast('Opening delivery partner approvals...')"><div class="pending-icon">🛵</div><div class="pending-text"><div class="pending-label">Delivery partner approvals</div><div class="pending-sub">Verify Aadhaar and license</div></div><div class="pending-count">5</div></div>
+        <div class="pending-item" onclick="showToast('Opening refund requests...')"><div class="pending-icon">💳</div><div class="pending-text"><div class="pending-label">Refund requests</div><div class="pending-sub">Process customer refunds</div></div><div class="pending-count">3</div></div>
+        <div class="pending-item" onclick="showToast('Opening Kadai Mela deal approvals...')"><div class="pending-icon">🪔</div><div class="pending-text"><div class="pending-label">Mela deals to review</div><div class="pending-sub">Approve for Saturday flash sale</div></div><div class="pending-count">4</div></div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- EMERGENCY -->
+    <div class="page" id="page-emergency">
+      <div style="background:#B71C1C;padding:20px 16px;display:flex;align-items:center;gap:12px">
+        <button onclick="goPage('home')" style="background:rgba(255,255,255,0.2);border:none;color:white;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer">‹</button>
+        <div><div style="font-family:'Baloo 2',cursive;font-size:22px;font-weight:800;color:white">🚨 Emergency Mode</div><div style="font-size:13px;color:rgba(255,255,255,0.8)">Shops within 1km — open right now</div></div>
+      </div>
+      <div style="padding:16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+          <div style="background:var(--surface);border-radius:12px;padding:16px;text-align:center;cursor:pointer;border:2px solid var(--red-pale)" onclick="showToast('2 medical shops open nearby')"><div style="font-size:32px;margin-bottom:8px">💊</div><div style="font-weight:700;font-size:14px;color:var(--text)">Medicine</div><div style="font-size:11px;color:var(--green);font-weight:600;margin-top:4px">2 shops open</div></div>
+          <div style="background:var(--surface);border-radius:12px;padding:16px;text-align:center;cursor:pointer;border:1px solid var(--border)" onclick="showToast('1 general shop has batteries')"><div style="font-size:32px;margin-bottom:8px">🔦</div><div style="font-weight:700;font-size:14px;color:var(--text)">Torch / Battery</div><div style="font-size:11px;color:var(--green);font-weight:600;margin-top:4px">1 shop open</div></div>
+          <div style="background:var(--surface);border-radius:12px;padding:16px;text-align:center;cursor:pointer;border:1px solid var(--border)" onclick="showToast('3 grocery shops open nearby')"><div style="font-size:32px;margin-bottom:8px">🍚</div><div style="font-weight:700;font-size:14px;color:var(--text)">Food / Rice</div><div style="font-size:11px;color:var(--green);font-weight:600;margin-top:4px">3 shops open</div></div>
+          <div style="background:var(--surface);border-radius:12px;padding:16px;text-align:center;cursor:pointer;border:1px solid var(--border)" onclick="showToast('6 shops open within 1km!')"><div style="font-size:32px;margin-bottom:8px">🏪</div><div style="font-weight:700;font-size:14px;color:var(--text)">All Shops</div><div style="font-size:11px;color:var(--green);font-weight:600;margin-top:4px">6 shops open</div></div>
+        </div>
+        <div style="background:var(--red-pale);border-radius:12px;padding:14px;border:1px solid rgba(198,40,40,0.2)">
+          <div style="font-weight:700;font-size:15px;color:var(--red);margin-bottom:12px">📍 Nearest Open Now</div>
+          <div style="background:white;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="showToast('📞 Calling Kumar Medical: 044-24567890')"><div style="font-size:28px">💊</div><div style="flex:1"><div style="font-weight:700;color:var(--text)">Kumar Medical Store</div><div style="font-size:12px;color:var(--text-muted)">Adyar · 0.8km · Open 24h</div></div><div style="background:var(--red);color:white;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700">📞 Call</div></div>
+          <div style="background:white;border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="showToast('📞 Calling Sri Murugan: 044-26123456')"><div style="font-size:28px">🛒</div><div style="flex:1"><div style="font-weight:700;color:var(--text)">Sri Murugan Stores</div><div style="font-size:12px;color:var(--text-muted)">Anna Nagar · 350m · Closes 10PM</div></div><div style="background:var(--red);color:white;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700">📞 Call</div></div>
+        </div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- KADAI MELA -->
+    <div class="page" id="page-mela">
+      <div style="background:linear-gradient(160deg,#BF360C,#E64A19,#FF6F00);padding:20px 16px 24px">
+        <button onclick="goPage('home')" style="background:none;border:none;color:white;font-size:22px;cursor:pointer">‹</button>
+        <div style="text-align:center;margin-top:8px"><div style="font-size:40px;margin-bottom:8px">🪔</div><div style="font-family:'Baloo 2',cursive;font-size:26px;font-weight:800;color:white">Kadai Mela</div><div style="font-size:14px;color:rgba(255,255,255,0.85);margin-top:4px">Saturday Flash Deals · 5–8 PM</div><div style="background:rgba(255,255,255,0.2);border-radius:20px;padding:8px 20px;display:inline-flex;align-items:center;gap:8px;margin-top:12px"><div class="live-dot" style="background:#FFE082"></div><span style="color:white;font-weight:700;font-size:14px" id="melaTimerPage">LIVE · Ends in 1:47:23</span></div></div>
+      </div>
+      <div style="padding:16px">
+        <div style="font-family:'Baloo 2',cursive;font-size:17px;font-weight:700;color:var(--text);margin-bottom:12px">🔥 Today's Flash Deals</div>
+        <div style="background:var(--surface);border-radius:var(--r);border:2px solid var(--orange);padding:16px;margin-bottom:12px;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;right:0;background:var(--orange);color:white;font-size:12px;font-weight:800;padding:4px 12px;border-radius:0 var(--r) 0 12px">40% OFF</div>
+          <div style="display:flex;align-items:center;gap:12px"><div style="font-size:36px">🍅</div><div style="flex:1"><div style="font-weight:700;font-size:16px;color:var(--text)">Tomato 1kg</div><div style="font-size:12px;color:var(--text-muted)">Fresh Veg Corner · Only 15 left!</div><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="font-family:'Baloo 2',cursive;font-size:20px;font-weight:800;color:var(--orange)">₹24</span><span style="font-size:13px;color:var(--text-muted);text-decoration:line-through">₹40</span></div></div><button style="background:var(--orange);color:white;border:none;border-radius:10px;padding:10px 16px;font-family:'Baloo 2',cursive;font-size:14px;font-weight:700;cursor:pointer" onclick="addToCart(event,'Tomato 1kg',24)">Add ₹24</button></div>
+          <div style="margin-top:10px;background:var(--orange-pale);border-radius:6px;padding:6px 10px"><div style="font-size:11px;color:var(--orange);font-weight:600">📊 Selling fast!</div><div style="height:6px;background:var(--border);border-radius:3px;margin-top:4px;overflow:hidden"><div style="height:100%;width:73%;background:var(--orange);border-radius:3px"></div></div><div style="font-size:10px;color:var(--text-muted);margin-top:3px">11 of 15 claimed</div></div>
+        </div>
+        <div style="background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:16px;margin-bottom:12px;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;right:0;background:var(--green);color:white;font-size:12px;font-weight:800;padding:4px 12px;border-radius:0 var(--r) 0 12px">25% OFF</div>
+          <div style="display:flex;align-items:center;gap:12px"><div style="font-size:36px">🌾</div><div style="flex:1"><div style="font-weight:700;font-size:16px;color:var(--text)">Ponni Rice 5kg</div><div style="font-size:12px;color:var(--text-muted)">Sri Murugan Stores · 20 bags</div><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="font-family:'Baloo 2',cursive;font-size:20px;font-weight:800;color:var(--green)">₹210</span><span style="font-size:13px;color:var(--text-muted);text-decoration:line-through">₹280</span></div></div><button style="background:var(--green);color:white;border:none;border-radius:10px;padding:10px 16px;font-family:'Baloo 2',cursive;font-size:14px;font-weight:700;cursor:pointer" onclick="addToCart(event,'Ponni Rice (Mela)',210)">Add ₹210</button></div>
+        </div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="page" id="page-notifications">
+      <div style="background:var(--green);padding:16px 20px;display:flex;align-items:center;gap:12px">
+        <button class="back-btn" onclick="goPage('home')">‹</button>
+        <div style="font-family:'Baloo 2',cursive;font-size:20px;font-weight:700;color:white">Notifications</div>
+      </div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div style="background:var(--green-pale);border-radius:12px;padding:14px;display:flex;gap:12px;border:1px solid #C8E6C9;cursor:pointer" onclick="goPage('tracking')"><div style="font-size:24px">📦</div><div><div style="font-weight:700;font-size:14px;color:var(--text)">Order Delivered!</div><div style="font-size:13px;color:var(--text-muted);margin-top:3px">Order #KB2024047 was delivered. Rate your experience!</div><div style="font-size:11px;color:var(--text-muted);margin-top:6px">2 mins ago</div></div></div>
+        <div style="background:var(--orange-pale);border-radius:12px;padding:14px;display:flex;gap:12px;border:1px solid #FFE0B2;cursor:pointer" onclick="goPage('mela')"><div style="font-size:24px">🪔</div><div><div style="font-weight:700;font-size:14px;color:var(--text)">Kadai Mela is LIVE!</div><div style="font-size:13px;color:var(--text-muted);margin-top:3px">Flash deals from local shops — grab them before 8 PM!</div><div style="font-size:11px;color:var(--text-muted);margin-top:6px">1 hour ago</div></div></div>
+        <div style="background:var(--surface);border-radius:12px;padding:14px;display:flex;gap:12px;border:1px solid var(--border);cursor:pointer" onclick="showToast('Idhayam Oil is back in stock at Sri Murugan Stores!')"><div style="font-size:24px">🔔</div><div><div style="font-weight:700;font-size:14px;color:var(--text)">Back in Stock!</div><div style="font-size:13px;color:var(--text-muted);margin-top:3px">Idhayam Oil 500ml is now available at Sri Murugan Stores</div><div style="font-size:11px;color:var(--text-muted);margin-top:6px">3 hours ago</div></div></div>
+        <div style="background:var(--surface);border-radius:12px;padding:14px;display:flex;gap:12px;border:1px solid var(--border)"><div style="font-size:24px">🎁</div><div><div style="font-weight:700;font-size:14px;color:var(--text)">Referral Reward!</div><div style="font-size:13px;color:var(--text-muted);margin-top:3px">Your friend Priya joined KadaiBuddy. You earned ₹30 credits!</div><div style="font-size:11px;color:var(--text-muted);margin-top:6px">Yesterday</div></div></div>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+
+  </div>
+
+  <button class="cart-fab" id="cartFab" onclick="goPage('checkout')">🛒<div class="cart-fab-count" id="cartCount">0</div></button>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="goPage('home')"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></button>
+    <button class="nav-item" id="nav-search" onclick="goPage('search')"><span class="nav-icon">🔍</span><span class="nav-label">Search</span></button>
+    <button class="nav-item" id="nav-mela" onclick="goPage('mela')"><span class="nav-icon">🪔</span><span class="nav-label">Mela</span></button>
+    <button class="nav-item" id="nav-tracking" onclick="goPage('tracking')"><span class="nav-icon">📦</span><span class="nav-label">Orders</span></button>
+    <button class="nav-item" id="nav-admin" onclick="goPage('admin')"><span class="nav-icon">⚙️</span><span class="nav-label">Admin</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let cartItems = 0, creditsOn = true, orderTypeDelivery = false, payMethodUpi = true;
+
+  function goPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const pg = document.getElementById('page-' + name);
+    if (pg) { pg.classList.add('active'); document.getElementById('mainScreen').scrollTop = 0; }
+    const nav = document.getElementById('nav-' + name);
+    if (nav) nav.classList.add('active');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function setCategory(el, name) {
+    document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    showToast('Filtering: ' + name);
+  }
+
+  function toggleFilter(el) { el.classList.toggle('active'); }
+
+  function addToCart(e, name, price) {
+    e.stopPropagation();
+    cartItems++;
+    document.getElementById('cartCount').textContent = cartItems;
+    document.getElementById('cartFab').classList.add('visible');
+    const btn = e.target, orig = btn.textContent;
+    btn.textContent = '✅ Added!';
+    btn.style.background = '#388E3C';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1200);
+    showToast('✅ ' + name + ' added — ₹' + price);
+  }
+
+  function selectOrderType(type) {
+    orderTypeDelivery = type === 'delivery';
+    document.getElementById('pickupOpt').classList.toggle('selected', !orderTypeDelivery);
+    document.getElementById('deliveryOpt').classList.toggle('selected', orderTypeDelivery);
+    document.getElementById('deliveryLine').style.display = orderTypeDelivery ? 'flex' : 'none';
+    updateTotal();
+  }
+
+  function toggleCredits() {
+    creditsOn = !creditsOn;
+    document.getElementById('creditsToggle').classList.toggle('on', creditsOn);
+    document.getElementById('creditsLine').style.display = creditsOn ? 'flex' : 'none';
+    updateTotal();
+  }
+
+  function selectPayment(type) {
+    payMethodUpi = type === 'upi';
+    document.getElementById('cashOpt').classList.toggle('selected', !payMethodUpi);
+    document.getElementById('upiOpt').classList.toggle('selected', payMethodUpi);
+    updateTotal();
+  }
+
+  function updateTotal() {
+    let t = 469;
+    if (orderTypeDelivery) t += 30;
+    if (creditsOn) t -= 90;
+    document.getElementById('finalTotal').textContent = '₹' + t;
+    document.getElementById('payBtn').textContent = payMethodUpi ? '💳 Pay ₹' + t + ' →' : '💵 Place Order (Cash) →';
+  }
+
+  function switchProfileTab(el) {
+    document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const tab = el.textContent;
+    if (tab === 'Reviews') showToast('⭐ 1,200+ honest customer reviews');
+    if (tab === 'About') showToast('KadaiScore: 85/100 · Est. 2008 · FSSAI licensed');
+  }
+
+  function updateTimers() {
+    const now = new Date(), end = new Date();
+    end.setHours(20, 0, 0, 0);
+    const diff = Math.max(0, end - now);
+    const h = Math.floor(diff / 3600000);
+    const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    const txt = 'LIVE · Ends in ' + h + ':' + m + ':' + s;
+    const el1 = document.getElementById('melaTimer'), el2 = document.getElementById('melaTimerPage');
+    if (el1) el1.textContent = txt;
+    if (el2) el2.textContent = txt;
+  }
+  setInterval(updateTimers, 1000);
+  updateTimers();
+</script>
+</body>
+</html>
